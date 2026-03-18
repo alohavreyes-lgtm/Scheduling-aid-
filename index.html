@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scheduling System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f4f6f9; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+    th { background: black; color: white; }
+    td { cursor: pointer; }
+  </style>
+</head>
+
+<body>
+
+<h2>📅 Scheduling System</h2>
+
+<table>
+  <thead id="thead"></thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<script>
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+
+let globalData = [];
+
+fetch(API_URL)
+  .then(res => res.json())
+  .then(data => {
+    globalData = data;
+    render(data);
+  });
+
+function render(data) {
+  const thead = document.getElementById("thead");
+  const tbody = document.getElementById("tbody");
+
+  thead.innerHTML = "";
+  tbody.innerHTML = "";
+
+  const headers = Object.keys(data[0]);
+
+  thead.innerHTML = "<tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+
+  data.forEach((row, rowIndex) => {
+    let tr = document.createElement("tr");
+
+    headers.forEach(h => {
+      let td = document.createElement("td");
+      td.innerText = row[h] || "";
+
+      td.onclick = () => editCell(td, h, rowIndex);
+
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function editCell(td, key, rowIndex) {
+  const oldValue = td.innerText;
+  const input = document.createElement("input");
+
+  input.value = oldValue;
+  td.innerHTML = "";
+  td.appendChild(input);
+  input.focus();
+
+  input.onblur = () => {
+    const newValue = input.value;
+    td.innerText = newValue;
+
+    updateData(rowIndex, key, newValue);
+  };
+}
+
+function updateData(rowIndex, key, value) {
+  fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      rowIndex: rowIndex,
+      [key]: value
+    })
+  });
+}
+</script>
+
+</body>
+</html>
